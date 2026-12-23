@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darshan, full-stack data scientist</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<nav aria-label="Sections"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#hackathons">Hackathons</a><a href="#skills">Skills</a><a href="#contact">Contact</a><a href="admin.html">Admin</a></nav>
+<h1>I build models and the apps around them.</h1>
+<p class="lead">Darshan, a final-year data science student interested in machine learning, analytics, and building useful web apps.</p>
+<a class="btn" href="resume.pdf" download>Download resume</a>
+<p class="sample-note">Sample portfolio content: replace these example projects, roles, and hackathon entries with your own details before publishing.</p>
+<h2 id="projects">Projects</h2>
+<div class="row" id="filters" aria-label="Filter projects"></div>
+<div id="list" aria-live="polite">Loading projects…</div>
+<h2 id="experience">Experience</h2>
+<div class="item">
+  <h3>Data Science Intern, Example Labs</h3>
+  <p>Cleaned sales data and built a weekly report the team used for planning.</p>
+  <span>May to July 2026</span>
+</div>
+<div class="item">
+  <h3>M.Sc. Data Science, Example University</h3>
+  <p>Final-year data science student. CGPA 8.5 out of 10.</p>
+  <span>2022 to 2027</span>
+</div>
+<h2 id="hackathons">Hackathons</h2>
+<div class="item">
+  <h3>Sample entry: Campus Data Sprint</h3>
+  <p>Prototype idea: forecast campus cafeteria demand from anonymized historical sales.</p>
+  <a href="https://github.com/search?q=cafeteria+demand+forecast&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
+</div>
+<div class="item">
+  <h3>Sample entry: GreenTech Hackathon</h3>
+  <p>Prototype idea: visualize building energy use and suggest opportunities to reduce peak demand.</p>
+  <a href="https://github.com/search?q=building+energy+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
+</div>
+<div class="item">
+  <h3>Sample entry: Civic Tech Weekend</h3>
+  <p>Prototype idea: map public transit delays and highlight frequently affected routes.</p>
+  <a href="https://github.com/search?q=public+transit+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
+</div>
+<h2 id="skills">Skills</h2>
+<p>Python, SQL, pandas, scikit-learn, PyTorch, SHAP, JavaScript, React, Flask, HTML, CSS, Git, Docker, Power BI, Plotly</p>
+<h2 id="contact">Contact</h2>
+<p>Email <a href="mailto:darshan@example.com">darshan@example.com</a> · <a href="https://example.com/github" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://example.com/linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+<h2 id="message">Send a message</h2>
+<form id="contactForm">
+<label>Name<input name="name" required maxlength="80"></label>
+<label>Email<input name="email" type="email" required maxlength="120"></label>
+<label>Message<textarea name="body" rows="5" required maxlength="2000"></textarea></label>
+<div><button>Send message</button></div>
+<p id="status" role="status"></p>
+</form>
+</div>
+<script src="common.js"></script>
+<script>
+let projects = [], active = "All";
+let usingFallback = false;
+const fallbackProjects = [
+  { title: "Churn Radar", summary: "Predicts which customers may leave and shows the reasons behind each score.", tag: "Machine learning", link: "https://example.com/churn-radar" },
+  { title: "Scan Sorter", summary: "An image classifier trained on a sample medical dataset, with a simple upload screen.", tag: "Deep learning", link: "https://example.com/scan-sorter" },
+  { title: "Transit Board", summary: "A dashboard that shows where and when city buses run late.", tag: "Analytics", link: "https://example.com/transit-board" }
+];
+function render() {
+  $("#filters").replaceChildren(...["All", ...new Set(projects.map(p => p.tag))].map(t => {
+    const b = el("button", t, { className: "quiet", onclick: () => { active = t; render(); } });
+    b.setAttribute("aria-pressed", t === active);
+    return b;
+  }));
+  const shown = projects.filter(p => active === "All" || p.tag === active);
+  const items = shown.length ? shown.map(p => {
+    const row = el("div", "", { className: "item" });
+    row.append(el("h3", p.title), el("p", p.summary), p.link ? el("a", "Explore on GitHub", { href: p.link, target: "_blank", rel: "noopener noreferrer" }) : el("span"));
+    return row;
+  }) : [el("p", "No projects yet. Add one from the Admin page.")];
+  if (usingFallback) items.unshift(el("p", "Showing sample projects because the project service is unavailable."));
+  $("#list").replaceChildren(...items);
+}
+api("/api/projects").then(d => { projects = d; render(); })
+  .catch(() => { projects = fallbackProjects; usingFallback = true; render(); });
+$("#contactForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    await api("/api/messages", "POST", Object.fromEntries(new FormData(form)));
+    form.reset(); $("#status").textContent = "Message sent.";
+  } catch (err) { $("#status").textContent = err.message; }
+};
+</script>
+</body></html>

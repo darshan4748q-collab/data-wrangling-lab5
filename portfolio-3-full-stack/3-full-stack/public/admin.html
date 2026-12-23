@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio admin</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<nav><a href="index.html">Back to site</a></nav>
+<h2>Admin</h2>
+<form id="login"><label>Password<input name="password" type="password" required></label><div><button>Log in</button></div></form>
+<p id="status" role="status"></p>
+<div id="panel" hidden>
+<h2>Add a project</h2>
+<form id="add">
+<label>Title<input name="title" required maxlength="80"></label>
+<label>Summary<textarea name="summary" required maxlength="300"></textarea></label>
+<label>Tag<input name="tag" required maxlength="40"></label>
+<label>Code link<input name="link" type="url" maxlength="300"></label>
+<div><button>Add project</button></div>
+</form>
+<h2>Projects</h2><div id="projects"></div>
+<h2>Messages</h2><div id="messages"></div>
+</div>
+</div>
+<script src="common.js"></script>
+<script>
+let token = "";
+const say = (t) => $("#status").textContent = t;
+function rows(kind, data, cols) {
+  $("#" + kind).replaceChildren(...(data.length ? data.map(d => {
+    const row = el("div", "", { className: "item" });
+    const del = el("button", "Delete", { className: "quiet", onclick: async () => {
+      if (!confirm("Delete this item?")) return;
+      try { await api(`/api/${kind}/${d.id}`, "DELETE", null, token); await load(); say("Deleted."); }
+      catch (e) { say(e.message); }
+    }});
+    row.append(el("h3", d[cols[0]]), el("p", cols.slice(1).map(c => d[c]).join("\n")), del);
+    return row;
+  }) : [el("p", "Nothing here yet.")]));
+}
+async function load() {
+  rows("projects", await api("/api/projects"), ["title", "summary", "tag"]);
+  rows("messages", await api("/api/messages", "GET", null, token), ["name", "email", "body", "sent"]);
+}
+$("#login").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    token = (await api("/api/login", "POST", Object.fromEntries(new FormData(e.target)))).token;
+    e.target.hidden = true; $("#panel").hidden = false; say(""); await load();
+  } catch (err) { say(err.message); }
+};
+$("#add").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/projects", "POST", Object.fromEntries(new FormData(e.target)), token);
+    e.target.reset(); await load(); say("Project added.");
+  } catch (err) { say(err.message); }
+};
+</script>
+</body></html>
