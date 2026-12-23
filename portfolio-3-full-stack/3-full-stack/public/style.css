@@ -491,6 +491,10 @@ button.danger:hover {
 }
 
 /* Contact Layout */
+.contact-solo {
+  max-width: 600px;
+}
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
@@ -573,6 +577,15 @@ textarea:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #0f1623 inset;
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
 }
 
 .status-msg {
@@ -661,7 +674,11 @@ footer {
   .item {
     grid-template-columns: 1fr;
   }
-  .contact-grid {
+  .contact-solo {
+  max-width: 600px;
+}
+
+.contact-grid {
     grid-template-columns: 1fr;
   }
   .admin-item {

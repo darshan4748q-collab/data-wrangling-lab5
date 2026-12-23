@@ -128,29 +128,17 @@
     <section id="contact">
       <div class="section-head">
         <h2>Contact</h2>
-        <span class="section-sub">Reach out or leave a message stored in SQLite.</span>
+        <span class="section-sub">Leave a message and it will be saved directly to the database.</span>
       </div>
-      <div class="contact-grid">
-        <div class="panel">
-          <h3>Connect directly</h3>
-          <p>All links below route through the SQLite redirect table (<code>/go/&lt;slug&gt;</code>) and track clicks.</p>
-          <div class="contact-links">
-            <a class="contact-link" href="mailto:darshan@example.com"><span>Email</span><span class="mono">darshan@example.com</span></a>
-            <a class="contact-link" href="/go/github" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="mono">/go/github ↗</span></a>
-            <a class="contact-link" href="/go/linkedin" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span class="mono">/go/linkedin ↗</span></a>
-            <a class="contact-link" href="/go/repo" target="_blank" rel="noopener noreferrer"><span>Source code</span><span class="mono">/go/repo ↗</span></a>
-          </div>
-        </div>
-        <div class="panel">
-          <h3>Send a message</h3>
-          <form id="contactForm">
-            <label>Name<input name="name" placeholder="Your name" required maxlength="80"></label>
-            <label>Email<input name="email" type="email" placeholder="you@example.com" required maxlength="120"></label>
-            <label>Message<textarea name="body" rows="4" placeholder="Say hello or share an opportunity…" required maxlength="2000"></textarea></label>
-            <div><button type="submit">Send message</button></div>
-            <p class="status-msg" id="status" role="status"></p>
-          </form>
-        </div>
+      <div class="panel contact-solo">
+        <h3>Send a message</h3>
+        <form id="contactForm" style="margin-top:14px;">
+          <label>Name<input name="name" placeholder="Your name" required maxlength="80"></label>
+          <label>Email<input name="email" type="email" placeholder="you@example.com" required maxlength="120"></label>
+          <label>Message<textarea name="body" rows="4" placeholder="Say hello or share an opportunity…" required maxlength="2000"></textarea></label>
+          <div><button type="submit">Send message</button></div>
+          <p class="status-msg" id="status" role="status"></p>
+        </form>
       </div>
     </section>
 
