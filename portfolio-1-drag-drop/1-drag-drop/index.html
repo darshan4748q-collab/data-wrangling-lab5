@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darshan, data scientist</title>
+<style>
+:root{--deep:#2b1e3e;--blue:#4a4e8f;--lav:#a490c2;--silver:#e6e6fa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.6 FreeSans,Arial,Helvetica,sans-serif;background:var(--deep);color:var(--silver);
+ background-image:radial-gradient(1px 1px at 20px 30px,#e6e6fa88 50%,transparent 51%),radial-gradient(1px 1px at 130px 90px,#a490c288 50%,transparent 51%);background-size:190px 170px,260px 230px}
+#bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:#1d1430}
+button{font:inherit;font-size:.9rem;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:6px 14px;cursor:pointer}
+button:hover{background:#5c61ad}
+:focus-visible{outline:3px solid var(--silver);outline-offset:2px}
+main{max-width:900px;margin:auto;padding:32px 16px 80px}
+.block{position:relative;padding:20px 24px 28px 48px;margin-bottom:12px;border:1px solid transparent;border-radius:14px}
+.editing .block:hover{border-color:var(--blue)}
+.grip{position:absolute;left:8px;top:22px;touch-action:none;cursor:grab;background:none;color:var(--lav);padding:4px 8px;font-size:1.2rem}
+.card .grip{left:auto;right:4px;top:4px}
+h1{font-size:clamp(2.4rem,8vw,4.6rem);line-height:1.1}
+h2{color:var(--lav);margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{position:relative;background:#4a4e8f55;border:1px solid var(--blue);border-radius:12px;padding:20px 40px 16px 18px}
+.card h3{margin-bottom:6px}
+.tools{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font-size:.78rem;padding:2px 9px;background:none;border:1px solid var(--lav);color:var(--silver)}
+[contenteditable=true]{border-radius:4px}[contenteditable=true]:hover{background:#ffffff12}
+.ghost{opacity:.35;outline:2px dashed var(--lav)}
+body:not(.editing) .grip,body:not(.editing) .tools,body:not(.editing) .edit-only{display:none}
+a{color:var(--silver)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body class="editing">
+<div id="bar">
+ <button id="mode">Preview</button><button class="edit-only" id="add">Add project</button>
+ <button class="edit-only" id="export">Export page</button><button class="edit-only" id="reset">Reset</button>
+</div>
+<main id="board">
+ <section class="block"><h1 data-edit>Darshan</h1><p data-edit>Data scientist who likes getting to the bottom of messy data, then putting the answer on a screen people can use. Drag any section to rearrange this page, or click any text to change it.</p></section>
+ <section class="block"><h2 data-edit>About</h2><p data-edit>Final-year data science student at Example University. I enjoy the whole path from raw files to a working tool: cleaning, modelling, testing and explaining.</p></section>
+ <section class="block"><h2 data-edit>Projects</h2><div class="cards">
+  <div class="card"><h3 data-edit>Churn Radar</h3><p data-edit>Predicts which customers may leave and shows the reasons behind each score.</p></div>
+  <div class="card"><h3 data-edit>Scan Sorter</h3><p data-edit>An image classifier trained on a sample medical dataset, with a simple upload screen.</p></div>
+  <div class="card"><h3 data-edit>Transit Board</h3><p data-edit>A dashboard that shows where and when city buses run late.</p></div>
+ </div></section>
+ <section class="block"><h2 data-edit>Skills</h2><p data-edit>Python, SQL, pandas, scikit-learn, PyTorch, SHAP, JavaScript, React, Flask, HTML, CSS, Git, Docker, Power BI, Plotly</p></section>
+ <section class="block"><h2 data-edit>Experience</h2><p data-edit>Data Science Intern, Example Labs, May to July 2026. Cleaned sales data and built a weekly report the team used for planning.</p><p data-edit>M.Sc. Data Science, Example University, 2022 to 2027. CGPA 8.5 out of 10.</p></section>
+ <section class="block"><h2 data-edit>Contact</h2><p data-edit>darshan@example.com</p><p data-edit>example.com/github and example.com/linkedin</p></section>
+</main>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+(()=>{
+const KEY='dnd-portfolio-v2', board=document.getElementById('board'), original=board.innerHTML;
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const say=t=>document.getElementById('live').textContent=t;
+
+// Save only text and order, never stored HTML
+function snapshot(){return [...board.children].map(s=>({hero:!!s.querySelector('h1'),
+ text:[...s.querySelectorAll(':scope>[data-edit]')].map(e=>e.innerText),
+ cards:s.querySelector('.cards')&&[...s.querySelectorAll('.card')].map(c=>[c.querySelector('h3').innerText,c.querySelector('p').innerText])}))}
+const save=()=>store.set(JSON.stringify(snapshot()));
+
+function makeCard(t,d){const c=document.createElement('div');c.className='card';
+ const h=document.createElement('h3'),p=document.createElement('p');h.dataset.edit=p.dataset.edit='';h.textContent=t;p.textContent=d;c.append(h,p);return c}
+function restore(data){
+ board.replaceChildren(...data.map(d=>{
+  const s=document.createElement('section');s.className='block';
+  d.text.forEach((t,i)=>{const tag=i?'p':(d.hero?'h1':'h2'),e=document.createElement(tag);e.dataset.edit='';e.textContent=t;s.append(e)});
+  if(d.cards){const g=document.createElement('div');g.className='cards';d.cards.forEach(c=>g.append(makeCard(...c)));s.append(g)}
+  return s}));
+}
+
+function decorate(){
+ board.querySelectorAll('.block,.card').forEach(el=>{
+  if(el.querySelector(':scope>.grip'))return;
+  const kind=el.classList.contains('card')?'project':'section';
+  const g=document.createElement('button');g.className='grip';g.textContent='⠿';g.setAttribute('aria-label','Drag '+kind+'. Arrow keys also move it.');
+  el.prepend(g);
+  if(kind==='project'){const t=document.createElement('div');t.className='tools';const b=document.createElement('button');b.textContent='Remove';
+   b.onclick=()=>{el.remove();save();say('Project removed')};t.append(b);el.append(t)}
+ });
+ const on=document.body.classList.contains('editing');
+ board.querySelectorAll('[data-edit]').forEach(e=>e.contentEditable=on);
+}
+
+// Pointer-based drag so it works with mouse and touch
+let drag=null;
+board.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();drag=g.parentElement;drag.classList.add('ghost');g.focus()});
+addEventListener('pointermove',e=>{if(!drag)return;
+ if(e.clientY<90)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+ const sel=drag.classList.contains('card')?'.card':'.block';
+ const over=document.elementFromPoint(e.clientX,e.clientY)?.closest(sel);
+ if(!over||over===drag||over.parentElement!==drag.parentElement)return;
+ const after=drag.compareDocumentPosition(over)&Node.DOCUMENT_POSITION_FOLLOWING;
+ after?over.after(drag):over.before(drag);
+});
+const drop=()=>{if(!drag)return;drag.classList.remove('ghost');drag=null;save()};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+board.addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!e.key.startsWith('Arrow'))return;e.preventDefault();
+ const el=g.parentElement,back=e.key==='ArrowUp'||e.key==='ArrowLeft',o=back?el.previousElementSibling:el.nextElementSibling;
+ if(!o)return;back?o.before(el):o.after(el);g.focus();save();say('Moved')});
+board.addEventListener('input',save);
+board.addEventListener('paste',e=>{if(!e.target.closest('[data-edit]'))return;e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+
+document.getElementById('mode').onclick=e=>{const on=document.body.classList.toggle('editing');e.target.textContent=on?'Preview':'Edit';decorate()};
+document.getElementById('add').onclick=()=>{const g=board.querySelector('.cards');g.append(makeCard('New project','Describe it in one sentence.'));decorate();save();g.lastChild.scrollIntoView({block:'center'})};
+document.getElementById('reset').onclick=()=>{if(!confirm('Discard your changes and restore the sample page?'))return;store.del();board.innerHTML=original;decorate()};
+document.getElementById('export').onclick=()=>{
+ const c=board.cloneNode(true);c.querySelectorAll('.grip,.tools').forEach(x=>x.remove());c.querySelectorAll('[data-edit]').forEach(x=>{x.removeAttribute('contenteditable');x.removeAttribute('data-edit')});
+ const html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Darshan, data scientist</title><style>'+document.querySelector('style').textContent+'</style></head><body><main>'+c.innerHTML+'</main></body></html>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='my-portfolio.html';document.body.append(a);a.click();a.remove()};
+
+try{const d=JSON.parse(store.get());if(Array.isArray(d))restore(d)}catch(e){store.del()}
+decorate();
+})();
+</script>
+</body>
+</html>
