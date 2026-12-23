@@ -1,96 +1,211 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Darshan, full-stack data scientist</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="wrap">
-<nav aria-label="Sections"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#hackathons">Hackathons</a><a href="#skills">Skills</a><a href="#contact">Contact</a><a href="admin.html">Admin</a></nav>
-<h1>I build models and the apps around them.</h1>
-<p class="lead">Darshan, a final-year data science student interested in machine learning, analytics, and building useful web apps.</p>
-<a class="btn" href="resume.pdf" download>Download resume</a>
-<p class="sample-note">Sample portfolio content: replace these example projects, roles, and hackathon entries with your own details before publishing.</p>
-<h2 id="projects">Projects</h2>
-<div class="row" id="filters" aria-label="Filter projects"></div>
-<div id="list" aria-live="polite">Loading projects…</div>
-<h2 id="experience">Experience</h2>
-<div class="item">
-  <h3>Data Science Intern, Example Labs</h3>
-  <p>Cleaned sales data and built a weekly report the team used for planning.</p>
-  <span>May to July 2026</span>
-</div>
-<div class="item">
-  <h3>M.Sc. Data Science, Example University</h3>
-  <p>Final-year data science student. CGPA 8.5 out of 10.</p>
-  <span>2022 to 2027</span>
-</div>
-<h2 id="hackathons">Hackathons</h2>
-<div class="item">
-  <h3>Sample entry: Campus Data Sprint</h3>
-  <p>Prototype idea: forecast campus cafeteria demand from anonymized historical sales.</p>
-  <a href="https://github.com/search?q=cafeteria+demand+forecast&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
-</div>
-<div class="item">
-  <h3>Sample entry: GreenTech Hackathon</h3>
-  <p>Prototype idea: visualize building energy use and suggest opportunities to reduce peak demand.</p>
-  <a href="https://github.com/search?q=building+energy+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
-</div>
-<div class="item">
-  <h3>Sample entry: Civic Tech Weekend</h3>
-  <p>Prototype idea: map public transit delays and highlight frequently affected routes.</p>
-  <a href="https://github.com/search?q=public+transit+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore related code</a>
-</div>
-<h2 id="skills">Skills</h2>
-<p>Python, SQL, pandas, scikit-learn, PyTorch, SHAP, JavaScript, React, Flask, HTML, CSS, Git, Docker, Power BI, Plotly</p>
-<h2 id="contact">Contact</h2>
-<p>Email <a href="mailto:darshan@example.com">darshan@example.com</a> · <a href="/go/github" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="/go/linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="/go/repo" target="_blank" rel="noopener noreferrer">Source code</a></p>
-<h2 id="message">Send a message</h2>
-<form id="contactForm">
-<label>Name<input name="name" required maxlength="80"></label>
-<label>Email<input name="email" type="email" required maxlength="120"></label>
-<label>Message<textarea name="body" rows="5" required maxlength="2000"></textarea></label>
-<div><button>Send message</button></div>
-<p id="status" role="status"></p>
-</form>
-</div>
-<script src="common.js"></script>
-<script>
-let projects = [], active = "All";
-let usingFallback = false;
-const fallbackProjects = [
-  { id: 1, title: "Churn Radar", summary: "Predicts which customers may leave and shows the reasons behind each score.", tag: "Machine learning", link: "https://github.com/search?q=customer+churn+prediction+shap&type=repositories", clicks: 0 },
-  { id: 2, title: "Scan Sorter", summary: "An image classifier trained on a sample medical dataset, with a simple upload screen.", tag: "Deep learning", link: "https://github.com/search?q=medical+image+classifier+pytorch&type=repositories", clicks: 0 },
-  { id: 3, title: "Transit Board", summary: "A dashboard that shows where and when city buses run late.", tag: "Analytics", link: "https://github.com/search?q=public+transit+delay+dashboard&type=repositories", clicks: 0 }
-];
-function render() {
-  $("#filters").replaceChildren(...["All", ...new Set(projects.map(p => p.tag))].map(t => {
-    const b = el("button", t, { className: "quiet", onclick: () => { active = t; render(); } });
-    b.setAttribute("aria-pressed", t === active);
-    return b;
-  }));
-  const shown = projects.filter(p => active === "All" || p.tag === active);
-  const items = shown.length ? shown.map(p => {
-    const row = el("div", "", { className: "item" });
-    const href = !usingFallback && p.id && p.link ? `/go/projects/${p.id}` : p.link;
-    const linkWrap = el("div");
-    if (href) {
-      linkWrap.append(el("a", "Open on GitHub", { href, target: "_blank", rel: "noopener noreferrer" }));
-      if (!usingFallback && typeof p.clicks === "number") {
-        linkWrap.append(el("div", `${p.clicks} redirect${p.clicks === 1 ? "" : "s"}`));
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Darshan — Data Science Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>Darshan</a>
+      <nav aria-label="Sections">
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#hackathons">Hackathons</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+        <a class="nav-admin" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <div class="hero">
+      <span class="eyebrow">Full-Stack Portfolio · SQLite Powered</span>
+      <h1>I build models and the <span class="hero-accent">apps around them.</span></h1>
+      <p class="lead">Darshan, a final-year data science student interested in machine learning, analytics, and turning messy datasets into useful web applications.</p>
+      <div class="hero-actions">
+        <a class="btn" href="resume.pdf" download>Download resume</a>
+        <a class="btn btn-secondary" href="#projects">View projects</a>
+      </div>
+      <div class="quick-links">
+        <a href="/go/github" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="/go/linkedin" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="/go/repo" target="_blank" rel="noopener noreferrer">Source code ↗</a>
+      </div>
+    </div>
+
+    <section id="projects">
+      <div class="section-head">
+        <div>
+          <h2>Projects</h2>
+          <p class="section-sub">Stored in SQLite with database-tracked GitHub redirects.</p>
+        </div>
+      </div>
+      <div class="row" id="filters" aria-label="Filter projects"></div>
+      <div class="grid" id="list" aria-live="polite"><p class="section-sub">Loading projects…</p></div>
+    </section>
+
+    <section id="experience">
+      <div class="section-head">
+        <h2>Experience &amp; Education</h2>
+      </div>
+      <div class="stack">
+        <div class="item">
+          <div>
+            <h3>Data Science Intern · Example Labs</h3>
+            <p>Cleaned sales data and built a weekly report the team used for planning.</p>
+          </div>
+          <span class="item-meta">May – Jul 2026</span>
+        </div>
+        <div class="item">
+          <div>
+            <h3>M.Sc. Data Science · Example University</h3>
+            <p>Final-year data science student. CGPA 8.5 out of 10.</p>
+          </div>
+          <span class="item-meta">2022 – 2027</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="hackathons">
+      <div class="section-head">
+        <h2>Hackathons</h2>
+        <span class="section-sub">Prototype explorations</span>
+      </div>
+      <div class="stack">
+        <div class="item">
+          <div>
+            <h3>Campus Data Sprint</h3>
+            <p>Forecast campus cafeteria demand from anonymized historical sales.</p>
+          </div>
+          <a class="item-action" href="https://github.com/search?q=cafeteria+demand+forecast&type=repositories" target="_blank" rel="noopener noreferrer">Explore code ↗</a>
+        </div>
+        <div class="item">
+          <div>
+            <h3>GreenTech Hackathon</h3>
+            <p>Visualize building energy use and suggest opportunities to reduce peak demand.</p>
+          </div>
+          <a class="item-action" href="https://github.com/search?q=building+energy+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore code ↗</a>
+        </div>
+        <div class="item">
+          <div>
+            <h3>Civic Tech Weekend</h3>
+            <p>Map public transit delays and highlight frequently affected routes.</p>
+          </div>
+          <a class="item-action" href="https://github.com/search?q=public+transit+dashboard&type=repositories" target="_blank" rel="noopener noreferrer">Explore code ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="section-head">
+        <h2>Skills</h2>
+      </div>
+      <div class="skills">
+        <span class="skill">Python</span>
+        <span class="skill">SQL</span>
+        <span class="skill">pandas</span>
+        <span class="skill">scikit-learn</span>
+        <span class="skill">PyTorch</span>
+        <span class="skill">SHAP</span>
+        <span class="skill">JavaScript</span>
+        <span class="skill">React</span>
+        <span class="skill">Flask</span>
+        <span class="skill">HTML &amp; CSS</span>
+        <span class="skill">Git</span>
+        <span class="skill">Docker</span>
+        <span class="skill">Power BI</span>
+        <span class="skill">Plotly</span>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <span class="section-sub">Reach out or leave a message stored in SQLite.</span>
+      </div>
+      <div class="contact-grid">
+        <div class="panel">
+          <h3>Connect directly</h3>
+          <p>All links below route through the SQLite redirect table (<code>/go/&lt;slug&gt;</code>) and track clicks.</p>
+          <div class="contact-links">
+            <a class="contact-link" href="mailto:darshan@example.com"><span>Email</span><span class="mono">darshan@example.com</span></a>
+            <a class="contact-link" href="/go/github" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="mono">/go/github ↗</span></a>
+            <a class="contact-link" href="/go/linkedin" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span class="mono">/go/linkedin ↗</span></a>
+            <a class="contact-link" href="/go/repo" target="_blank" rel="noopener noreferrer"><span>Source code</span><span class="mono">/go/repo ↗</span></a>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Send a message</h3>
+          <form id="contactForm">
+            <label>Name<input name="name" placeholder="Your name" required maxlength="80"></label>
+            <label>Email<input name="email" type="email" placeholder="you@example.com" required maxlength="120"></label>
+            <label>Message<textarea name="body" rows="4" placeholder="Say hello or share an opportunity…" required maxlength="2000"></textarea></label>
+            <div><button type="submit">Send message</button></div>
+            <p class="status-msg" id="status" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© Darshan · Full-stack Data Science Portfolio</span>
+      <span>Built with Python stdlib &amp; SQLite</span>
+    </footer>
+  </main>
+
+  <script src="common.js"></script>
+  <script>
+    let projects = [], active = "All";
+    let usingFallback = false;
+    const fallbackProjects = [
+      { id: 1, title: "Churn Radar", summary: "Predicts which customers may leave and shows the reasons behind each score.", tag: "Machine learning", link: "https://github.com/search?q=customer+churn+prediction+shap&type=repositories", clicks: 0 },
+      { id: 2, title: "Scan Sorter", summary: "An image classifier trained on a sample medical dataset, with a simple upload screen.", tag: "Deep learning", link: "https://github.com/search?q=medical+image+classifier+pytorch&type=repositories", clicks: 0 },
+      { id: 3, title: "Transit Board", summary: "A dashboard that shows where and when city buses run late.", tag: "Analytics", link: "https://github.com/search?q=public+transit+delay+dashboard&type=repositories", clicks: 0 }
+    ];
+    function render() {
+      $("#filters").replaceChildren(...["All", ...new Set(projects.map(p => p.tag))].map(t => {
+        const b = el("button", t, { className: "quiet", onclick: () => { active = t; render(); } });
+        b.setAttribute("aria-pressed", t === active);
+        return b;
+      }));
+      const shown = projects.filter(p => active === "All" || p.tag === active);
+      const items = shown.length ? shown.map(p => {
+        const card = el("article", "", { className: "card" });
+        const href = !usingFallback && p.id && p.link ? `/go/projects/${p.id}` : p.link;
+        const foot = el("div", "", { className: "card-foot" });
+        if (href) {
+          foot.append(el("a", "Open on GitHub ↗", { className: "card-link", href, target: "_blank", rel: "noopener noreferrer" }));
+        } else {
+          foot.append(el("span"));
+        }
+        if (!usingFallback && typeof p.clicks === "number") {
+          foot.append(el("span", `${p.clicks} redirect${p.clicks === 1 ? "" : "s"}`, { className: "pill-count" }));
+        }
+        card.append(el("span", p.tag, { className: "card-tag" }), el("h3", p.title), el("p", p.summary), foot);
+        return card;
+      }) : [el("p", "No projects yet. Add one from the Admin page.", { className: "section-sub" })];
+      if (usingFallback) {
+        items.unshift(el("p", "Showing sample projects because the project API is currently unavailable.", { className: "notice" }));
       }
+      $("#list").replaceChildren(...items);
     }
-    row.append(el("h3", p.title), el("p", p.summary), linkWrap);
-    return row;
-  }) : [el("p", "No projects yet. Add one from the Admin page.")];
-  if (usingFallback) items.unshift(el("p", "Showing sample projects because the project service is unavailable."));
-  $("#list").replaceChildren(...items);
-}
-api("/api/projects").then(d => { projects = d; render(); })
-  .catch(() => { projects = fallbackProjects; usingFallback = true; render(); });
-$("#contactForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const form = e.target;
-  try {
-    await api("/api/messages", "POST", Object.fromEntries(new FormData(form)));
-    form.reset(); $("#status").textContent = "Message sent.";
-  } catch (err) { $("#status").textContent = err.message; }
-};
-</script>
-</body></html>
+    api("/api/projects").then(d => { projects = d; render(); })
+      .catch(() => { projects = fallbackProjects; usingFallback = true; render(); });
+    $("#contactForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      try {
+        await api("/api/messages", "POST", Object.fromEntries(new FormData(form)));
+        form.reset(); $("#status").textContent = "Message sent and saved to database.";
+      } catch (err) { $("#status").textContent = err.message; }
+    };
+  </script>
+</body>
+</html>
