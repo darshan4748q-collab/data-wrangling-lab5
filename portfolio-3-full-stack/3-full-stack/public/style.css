@@ -81,9 +81,9 @@ code,
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1rem;
-  color: var(--text);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #ffffff;
   letter-spacing: -0.02em;
   display: inline-flex;
   align-items: center;
@@ -186,6 +186,11 @@ h1 {
   font-size: 1.08rem;
   color: var(--text-muted);
   margin-bottom: 30px;
+}
+
+.name-bold {
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .hero-actions {
