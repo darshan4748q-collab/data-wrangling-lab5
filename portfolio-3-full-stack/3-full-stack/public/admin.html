@@ -15,6 +15,14 @@
 <label>Code link<input name="link" type="url" maxlength="300"></label>
 <div><button>Add project</button></div>
 </form>
+<h2>Add / update redirect link</h2>
+<form id="addLink">
+<label>Slug (e.g. github, linkedin, repo)<input name="slug" required maxlength="40"></label>
+<label>Label<input name="label" required maxlength="80"></label>
+<label>Target URL<input name="url" type="url" required maxlength="500"></label>
+<div><button>Save link</button></div>
+</form>
+<h2>Redirect links (/go/&lt;slug&gt;)</h2><div id="links"></div>
 <h2>Projects</h2><div id="projects"></div>
 <h2>Messages</h2><div id="messages"></div>
 </div>
@@ -36,7 +44,8 @@ function rows(kind, data, cols) {
   }) : [el("p", "Nothing here yet.")]));
 }
 async function load() {
-  rows("projects", await api("/api/projects"), ["title", "summary", "tag"]);
+  rows("links", await api("/api/links"), ["slug", "label", "url", "clicks"]);
+  rows("projects", await api("/api/projects"), ["title", "summary", "tag", "link", "clicks"]);
   rows("messages", await api("/api/messages", "GET", null, token), ["name", "email", "body", "sent"]);
 }
 $("#login").onsubmit = async (e) => {
@@ -51,6 +60,13 @@ $("#add").onsubmit = async (e) => {
   try {
     await api("/api/projects", "POST", Object.fromEntries(new FormData(e.target)), token);
     e.target.reset(); await load(); say("Project added.");
+  } catch (err) { say(err.message); }
+};
+$("#addLink").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/links", "POST", Object.fromEntries(new FormData(e.target)), token);
+    e.target.reset(); await load(); say("Redirect link saved.");
   } catch (err) { say(err.message); }
 };
 </script>

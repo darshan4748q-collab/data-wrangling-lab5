@@ -40,7 +40,7 @@
 <h2 id="skills">Skills</h2>
 <p>Python, SQL, pandas, scikit-learn, PyTorch, SHAP, JavaScript, React, Flask, HTML, CSS, Git, Docker, Power BI, Plotly</p>
 <h2 id="contact">Contact</h2>
-<p>Email <a href="mailto:darshan@example.com">darshan@example.com</a> · <a href="https://example.com/github" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://example.com/linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+<p>Email <a href="mailto:darshan@example.com">darshan@example.com</a> · <a href="/go/github" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="/go/linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="/go/repo" target="_blank" rel="noopener noreferrer">Source code</a></p>
 <h2 id="message">Send a message</h2>
 <form id="contactForm">
 <label>Name<input name="name" required maxlength="80"></label>
@@ -55,9 +55,9 @@
 let projects = [], active = "All";
 let usingFallback = false;
 const fallbackProjects = [
-  { title: "Churn Radar", summary: "Predicts which customers may leave and shows the reasons behind each score.", tag: "Machine learning", link: "https://example.com/churn-radar" },
-  { title: "Scan Sorter", summary: "An image classifier trained on a sample medical dataset, with a simple upload screen.", tag: "Deep learning", link: "https://example.com/scan-sorter" },
-  { title: "Transit Board", summary: "A dashboard that shows where and when city buses run late.", tag: "Analytics", link: "https://example.com/transit-board" }
+  { id: 1, title: "Churn Radar", summary: "Predicts which customers may leave and shows the reasons behind each score.", tag: "Machine learning", link: "https://github.com/search?q=customer+churn+prediction+shap&type=repositories", clicks: 0 },
+  { id: 2, title: "Scan Sorter", summary: "An image classifier trained on a sample medical dataset, with a simple upload screen.", tag: "Deep learning", link: "https://github.com/search?q=medical+image+classifier+pytorch&type=repositories", clicks: 0 },
+  { id: 3, title: "Transit Board", summary: "A dashboard that shows where and when city buses run late.", tag: "Analytics", link: "https://github.com/search?q=public+transit+delay+dashboard&type=repositories", clicks: 0 }
 ];
 function render() {
   $("#filters").replaceChildren(...["All", ...new Set(projects.map(p => p.tag))].map(t => {
@@ -68,7 +68,15 @@ function render() {
   const shown = projects.filter(p => active === "All" || p.tag === active);
   const items = shown.length ? shown.map(p => {
     const row = el("div", "", { className: "item" });
-    row.append(el("h3", p.title), el("p", p.summary), p.link ? el("a", "Explore on GitHub", { href: p.link, target: "_blank", rel: "noopener noreferrer" }) : el("span"));
+    const href = !usingFallback && p.id && p.link ? `/go/projects/${p.id}` : p.link;
+    const linkWrap = el("div");
+    if (href) {
+      linkWrap.append(el("a", "Open on GitHub", { href, target: "_blank", rel: "noopener noreferrer" }));
+      if (!usingFallback && typeof p.clicks === "number") {
+        linkWrap.append(el("div", `${p.clicks} redirect${p.clicks === 1 ? "" : "s"}`));
+      }
+    }
+    row.append(el("h3", p.title), el("p", p.summary), linkWrap);
     return row;
   }) : [el("p", "No projects yet. Add one from the Admin page.")];
   if (usingFallback) items.unshift(el("p", "Showing sample projects because the project service is unavailable."));
